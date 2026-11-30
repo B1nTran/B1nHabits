@@ -1,0 +1,16 @@
+{
+  "name": "b1nhabits",
+  "productName": "B1nHabits",
+  "version": "1.0.0",
+  "description": "B1nHabits - Ung dung theo doi thoi quen, Focus Timer, Gamification XP & AI Coach sieu nhe viet bang Rust & Tauri v2",
+  "author": "B1n Tran",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "start": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

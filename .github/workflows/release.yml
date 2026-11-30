@@ -1,0 +1,59 @@
+name: Release B1nHabits
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 'windows-latest'
+            args: ''
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build & Release Tauri App
+        id: tauri
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'B1nHabits v__VERSION__'
+          releaseBody: 'Bản phát hành chính thức **B1nHabits** viết bằng **Rust & Tauri v2**.\n\n### Tải về:\n- **B1nHabits_1.0.0_x64-setup.exe**: Bộ cài đặt Windows (tạo shortcut Start Menu & Desktop).\n- **B1nHabits-portable.exe**: Chạy trực tiếp không cần cài đặt.'
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Upload standalone Rust portable EXE
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $exe = "src-tauri/target/release/b1nhabits.exe"
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if (Test-Path $exe) {
+            Copy-Item $exe "B1nHabits-portable.exe"
+            gh release upload "v$ver" "B1nHabits-portable.exe" --clobber
+          }

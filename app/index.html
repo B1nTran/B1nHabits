@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="Noir">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B1nHabits</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">B1nHabits</div>
+          <div class="brand-sub">Rust • Tauri v2</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="habits">
+          <span class="nav-icon">✓</span>
+          <span>Thói quen</span>
+        </button>
+        <button class="nav-btn" data-tab="focus">
+          <span class="nav-icon">⏱</span>
+          <span>Focus Timer</span>
+        </button>
+        <button class="nav-btn" data-tab="analytics">
+          <span class="nav-icon">📊</span>
+          <span>Thống kê</span>
+        </button>
+        <button class="nav-btn" data-tab="ai-themes">
+          <span class="nav-icon">✨</span>
+          <span>AI & Giao diện</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="level-card">
+          <div class="level-row">
+            <span id="sidebar-level" class="level-badge">Lv. 1</span>
+            <span id="sidebar-rank" class="rank-name">Tân binh</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="sidebar-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="sidebar-xp-text" class="xp-caption">0 / 100 XP</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title" class="page-title">Thói quen hôm nay</h1>
+          <span id="live-clock" class="clock-pill">--:--:--</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-reminder" class="icon-btn" title="Bật/tắt nhắc nhở AI Coach">🔔</button>
+          <button id="btn-sound" class="icon-btn" title="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-autostart" class="icon-btn" title="Khởi động cùng Windows">🚀</button>
+          <button id="btn-pin" class="icon-btn" title="Ghim luôn nổi trên cùng">📌</button>
+          <button id="btn-compact" class="icon-btn" title="Chế độ gọn">📐</button>
+          <button id="btn-add-habit" class="primary-btn">+ Thêm mới</button>
+        </div>
+      </header>
+
+      <!-- Inline Toast Banner -->
+      <div id="toast-banner" class="toast-banner hidden">
+        <span id="toast-text"></span>
+        <button id="toast-close" class="toast-close">✕</button>
+      </div>
+
+      <!-- Tab 1: Habits -->
+      <section id="tab-habits" class="tab-view active">
+        <div class="progress-panel">
+          <div class="progress-info">
+            <div>
+              <div class="progress-label">Tiến độ hôm nay</div>
+              <div id="progress-summary" class="progress-summary">0 / 0 hoàn thành (0%)</div>
+            </div>
+            <div class="category-pills" id="category-pills"></div>
+          </div>
+          <div class="main-progress-track">
+            <div id="main-progress-fill" class="main-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="task-grid" class="task-grid"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">🌱</div>
+          <h3>Chưa có thói quen nào cho hôm nay</h3>
+          <p>Thêm thói quen riêng hoặc chọn nhanh mẫu bên dưới để bắt đầu tích lũy chuỗi (streak) & XP:</p>
+          <div id="preset-list" class="preset-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Focus Timer -->
+      <section id="tab-focus" class="tab-view">
+        <div class="focus-container">
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 220 220">
+              <circle class="timer-track" cx="110" cy="110" r="96" />
+              <circle id="timer-progress" class="timer-fill" cx="110" cy="110" r="96" />
+            </svg>
+            <div class="timer-center">
+              <div id="timer-display" class="timer-display">25:00</div>
+              <div id="timer-status" class="timer-status">Sẵn sàng tập trung</div>
+            </div>
+          </div>
+
+          <div class="focus-controls">
+            <label class="field-label">Gắn với thói quen (tuỳ chọn)</label>
+            <select id="focus-task-select" class="select-input">
+              <option value="">— Tập trung tự do —</option>
+            </select>
+
+            <div class="duration-presets">
+              <button class="pill-btn" data-mins="15">15 phút</button>
+              <button class="pill-btn active" data-mins="25">25 phút</button>
+              <button class="pill-btn" data-mins="45">45 phút</button>
+              <button class="pill-btn" data-mins="60">60 phút</button>
+            </div>
+
+            <div class="timer-action-row">
+              <button id="btn-timer-toggle" class="primary-btn lg">Bắt đầu</button>
+              <button id="btn-timer-reset" class="ghost-btn lg">Đặt lại</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Analytics -->
+      <section id="tab-analytics" class="tab-view">
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="analytics-card">
+          <h3>Lịch sử 7 ngày gần nhất</h3>
+          <div id="history-chart" class="history-chart"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: AI Coach & Themes -->
+      <section id="tab-ai-themes" class="tab-view">
+        <div class="two-col">
+          <div class="panel-card">
+            <h3>🤖 AI Coach</h3>
+            <p class="muted">Phân tích tiến độ trong ngày, nhắc giữ chuỗi streak và gợi ý việc ưu tiên.</p>
+            <div id="ai-coach-box" class="ai-box">
+              <div id="ai-coach-title" class="ai-title">AI Coach sẵn sàng</div>
+              <div id="ai-coach-msg" class="ai-msg">Nhấn nút bên dưới để nhận gợi ý ngay lúc này.</div>
+            </div>
+            <div class="ai-controls">
+              <button id="btn-ask-ai" class="primary-btn">Nhận gợi ý ngay</button>
+              <div class="interval-row">
+                <span>Chu kỳ nhắc:</span>
+                <select id="reminder-interval-select" class="select-input sm">
+                  <option value="15">15 phút</option>
+                  <option value="30">30 phút</option>
+                  <option value="45">45 phút</option>
+                  <option value="60">60 phút</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>🎨 Giao diện (Themes)</h3>
+            <p class="muted">Chọn bảng màu phù hợp với không gian làm việc của bạn.</p>
+            <div id="theme-list" class="theme-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Habit Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Thêm thói quen mới</h2>
+        <button id="modal-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Tên thói quen *</label>
+        <input id="input-title" class="text-input" type="text" placeholder="Ví dụ: Đọc sách 20 phút" />
+
+        <label class="field-label">Mô tả ngắn</label>
+        <input id="input-subtitle" class="text-input" type="text" placeholder="Ví dụ: Đọc trước khi ngủ" />
+
+        <div class="form-row">
+          <div>
+            <label class="field-label">Danh mục</label>
+            <select id="input-category" class="select-input">
+              <option value="Sức khỏe">Sức khỏe</option>
+              <option value="Học tập">Học tập</option>
+              <option value="Kỷ luật">Kỷ luật</option>
+              <option value="Công việc">Công việc</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Biểu tượng</label>
+            <select id="input-icon" class="select-input">
+              <option value="💧">💧 Nước</option>
+              <option value="📚">📚 Sách</option>
+              <option value="💻">💻 Code</option>
+              <option value="🏃">🏃 Vận động</option>
+              <option value="🧘">🧘 Thiền</option>
+              <option value="🎯">🎯 Mục tiêu</option>
+              <option value="✍️">✍️ Viết</option>
+              <option value="🌙">🌙 Ngủ sớm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row three">
+          <div>
+            <label class="field-label">Mục tiêu / ngày</label>
+            <input id="input-target" class="text-input" type="number" min="1" value="1" />
+          </div>
+          <div>
+            <label class="field-label">Đơn vị</label>
+            <input id="input-unit" class="text-input" type="text" placeholder="lần / ly / trang" value="lần" />
+          </div>
+          <div>
+            <label class="field-label">Thời lượng (phút)</label>
+            <input id="input-duration" class="text-input" type="number" min="1" value="25" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="modal-cancel" class="ghost-btn">Huỷ</button>
+        <button id="modal-save" class="primary-btn">Lưu thói quen</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

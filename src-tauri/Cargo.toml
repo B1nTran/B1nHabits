@@ -1,0 +1,23 @@
+[package]
+name = "b1nhabits"
+version = "1.0.0"
+description = "B1nHabits - Ung dung theo doi thoi quen & Focus Timer sieu nhe viet bang Rust"
+authors = ["B1n Tran"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
